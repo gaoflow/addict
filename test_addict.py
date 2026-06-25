@@ -218,6 +218,22 @@ class AbstractTestsClass(object):
         self.assertIsInstance(regular['a'], tuple)
         self.assertNotIsInstance(regular['a'][0], self.dict_class)
 
+    def test_to_dict_nested_list_of_lists(self):
+        # Regression: to_dict() must recursively convert Dict instances inside
+        # nested lists/tuples, not just at the top list level. (issue #155)
+        nested = {'list': [[{'d': 1}]]}
+        prop = self.dict_class(nested)
+        self.assertIsInstance(prop.list[0][0], self.dict_class)
+        regular = prop.to_dict()
+        self.assertDictEqual(regular, nested)
+        self.assertNotIsInstance(regular['list'][0][0], self.dict_class)
+
+        # Triple nesting
+        nested3 = {'list': [[[{'d': 1}]]]}
+        prop3 = self.dict_class(nested3)
+        regular3 = prop3.to_dict()
+        self.assertNotIsInstance(regular3['list'][0][0][0], self.dict_class)
+
     def test_update(self):
         old = self.dict_class()
         old.child.a = 'a'

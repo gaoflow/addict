@@ -80,12 +80,17 @@ class Dict(dict):
             if isinstance(value, type(self)):
                 base[key] = value.to_dict()
             elif isinstance(value, (list, tuple)):
-                base[key] = type(value)(
-                    item.to_dict() if isinstance(item, type(self)) else
-                    item for item in value)
+                base[key] = type(value)(self._to_dict_item(item) for item in value)
             else:
                 base[key] = value
         return base
+
+    def _to_dict_item(self, item):
+        if isinstance(item, type(self)):
+            return item.to_dict()
+        elif isinstance(item, (list, tuple)):
+            return type(item)(self._to_dict_item(elem) for elem in item)
+        return item
 
     def copy(self):
         return copy.copy(self)
